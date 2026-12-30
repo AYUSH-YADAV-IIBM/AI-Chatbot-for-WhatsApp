@@ -1,0 +1,105 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {"mode": "everyMinute"},
+            {"mode": "everyMinute"},
+            {"mode": "everyMinute"}
+          ]
+        },
+        "events": ["*"],
+        "options": {}
+      },
+      "type": "@turbo-notify/n8n-nodes-turbo-notify.turboNotifyPollingTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "277a79fe-6b47-4ce9-82e4-658a4ccc9334",
+      "name": "WhatsApp by Turbo Notify Polling Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data.preview }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [224, 0],
+      "id": "09ddd02c-c5a2-4ea0-8fbb-3812df271840",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [160, 144],
+      "id": "0996764d-ea4c-41ed-9cd4-dd6856e299c8",
+      "name": "Groq Chat Model"
+    },
+    {
+      "parameters": {
+        "number": {
+          "__rl": true,
+          "mode": "list",
+          "value": "main",
+          "cachedResultName": "main"
+        },
+        "phoneNumber": "={{ '+' + $('WhatsApp by Turbo Notify Polling Trigger').item.json.data.from.number }}",
+        "text": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@turbo-notify/n8n-nodes-turbo-notify.turboNotify",
+      "typeVersion": 1,
+      "position": [576, 0],
+      "id": "9ccceb9e-5286-4702-8078-94a393f7793d",
+      "name": "Send a text message"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp by Turbo Notify Polling Trigger').item.json.data.from.number }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [304, 288],
+      "id": "368aa9c9-c5bf-4d3a-b177-c061f9b977b7",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [800, 0],
+      "id": "064255a2-0169-4fed-a9a8-8d220b7b9404",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp by Turbo Notify Polling Trigger": {
+      "main": [[{"node": "AI Agent", "type": "main", "index": 0}]]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [[{"node": "AI Agent", "type": "ai_languageModel", "index": 0}]]
+    },
+    "AI Agent": {
+      "main": [[{"node": "Send a text message", "type": "main", "index": 0}]]
+    },
+    "Simple Memory": {
+      "ai_memory": [[{"node": "AI Agent", "type": "ai_memory", "index": 0}]]
+    },
+    "Send a text message": {
+      "main": [[{"node": "No Operation, do nothing", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1", "binaryMode": "separate"},
+  "nodeGroups": [],
+  "tags": []
+}
